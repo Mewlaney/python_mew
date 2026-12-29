@@ -1,7 +1,32 @@
-todos = []
+import json
+
+
+try : 
+ with open("todos.json", "r") as file:
+    todos = json.load(file)
+except FileNotFoundError:
+   todos = []
+def save_todos():
+   with open("todos.json" , "w") as file:
+      json.dump(todos, file)
 
 
 print("### Enter quit to stop adding your task ###")
+
+
+def ask_task_index(message):
+    try:
+        index = int(input(message)) - 1
+    except ValueError:
+        print("It's not a number")
+        return None
+
+    if index < 0 or index >= len(todos):
+        print("Invalid number")
+        return None
+
+    return index
+   
 
 
 
@@ -14,6 +39,8 @@ while True:
            "todo" :todo, 
             "done" : False
         })
+        save_todos()
+
       elif command == "list" :
         print("your tasks are")
         for number, todo in enumerate(todos, start=1):
@@ -22,27 +49,27 @@ while True:
          else : 
             print(f"{number}. [] {todo['todo']}")
          
+        
 
       elif command == "mark":
-         
-         
-         todoNum =int( input ("Enter the todo number to set it completed")) - 1
-         
-         if todoNum < 0 or todoNum >= len(todos):
-            print("invalid todo number")
+        
+         todoNum = ask_task_index("Enter the todo number you want to mark true")
+         if todoNum is None:
             continue
             
          sObj = todos[todoNum]
          sObj["done"] = True
+         save_todos()
 
       elif command == "delete":
-         index = int(input("Enter the todo number you want to delete"))-1
-
-         if index<0 or index>=len(todos):
-            print("invalid number ")
+         
+         index = ask_task_index("Enter the todo number you want to delete ")
+           
+         if index is None:
             continue
 
          todos.pop(index)
+         save_todos()
 
       elif command == "quit":
          break
